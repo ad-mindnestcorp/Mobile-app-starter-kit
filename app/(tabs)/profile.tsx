@@ -43,16 +43,6 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleTriggerCheck = async () => {
-    try {
-      const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
-      await fetch(`${BASE_URL}/api/push-token/trigger-check`, { method: 'POST' });
-      toast.info('Results will appear in the Alerts tab shortly.', 'Alert check triggered');
-    } catch {
-      toast.error('Could not reach backend. Is the server running?');
-    }
-  };
-
   const handleSignOut = () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
@@ -113,7 +103,7 @@ export default function ProfileScreen() {
               <Ionicons name="notifications-outline" size={20} color={colors.textSecondary} />
               <View style={styles.settingText}>
                 <Text style={styles.settingLabel}>Push Notifications</Text>
-                <Text style={styles.settingDesc}>Alerts for RSI and 52-week signals</Text>
+                <Text style={styles.settingDesc}>Receive updates and alerts</Text>
               </View>
             </View>
             <Switch
@@ -131,15 +121,30 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        {/* Developer Tools */}
+        {/* Account Settings */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Developer Tools</Text>
-          <TouchableOpacity style={styles.devBtn} onPress={handleTriggerCheck}>
-            <Ionicons name="play-circle-outline" size={20} color={colors.primary} />
-            <View style={styles.devBtnText}>
-              <Text style={styles.devBtnLabel}>Trigger Alert Check Now</Text>
-              <Text style={styles.devBtnDesc}>Manually run the monitoring engine</Text>
-            </View>
+          <Text style={styles.sectionTitle}>Account</Text>
+          {/* TODO: Add your account settings here
+              Examples:
+              - Edit profile
+              - Change password
+              - Privacy settings
+              - Language preferences
+              - Connected accounts
+          */}
+          <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+            <Ionicons name="person-outline" size={20} color={colors.textSecondary} />
+            <Text style={styles.menuLabel}>Edit Profile</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+            <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
+            <Text style={styles.menuLabel}>Privacy & Security</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+            <Ionicons name="language-outline" size={20} color={colors.textSecondary} />
+            <Text style={styles.menuLabel}>Language</Text>
             <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
@@ -148,10 +153,8 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>About</Text>
           {[
-            { label: 'Alert Conditions', value: 'RSI > 70, RSI < 30, 52W High, 52W Low' },
-            { label: 'Monitoring Interval', value: 'Every 5 minutes (weekdays)' },
-            { label: 'Data Source', value: 'Finnhub.io' },
             { label: 'Version', value: '1.0.0' },
+            { label: 'Build', value: 'Development' },
           ].map((item) => (
             <View key={item.label} style={styles.infoRow}>
               <Text style={styles.infoLabel}>{item.label}</Text>
@@ -168,8 +171,8 @@ export default function ProfileScreen() {
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Ionicons name="bar-chart" size={18} color={colors.textMuted} />
-          <Text style={styles.footerText}>Stockvest · Version 1.0.0</Text>
+          <Ionicons name="apps" size={18} color={colors.textMuted} />
+          <Text style={styles.footerText}>MyApp · Version 1.0.0</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -246,15 +249,20 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     tokenLabel: { fontSize: 12, color: colors.positive, fontWeight: '600' },
 
-    devBtn: {
+    menuItem: {
       flexDirection: 'row',
       alignItems: 'center',
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
       gap: 12,
-      paddingVertical: 4,
     },
-    devBtnText: { flex: 1 },
-    devBtnLabel: { fontSize: 14, fontWeight: '600', color: colors.textPrimary },
-    devBtnDesc: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+    menuLabel: {
+      flex: 1,
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
 
     infoRow: {
       flexDirection: 'row',

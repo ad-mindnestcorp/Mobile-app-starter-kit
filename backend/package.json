@@ -1,7 +1,7 @@
 {
-  "name": "stockvest-backend",
+  "name": "mobile-starter-kit-backend",
   "version": "1.0.0",
-  "description": "Stockvest MVP backend — stock alert monitoring engine",
+  "description": "Backend API for mobile starter kit",
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",

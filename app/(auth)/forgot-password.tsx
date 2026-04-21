@@ -1,55 +1,57 @@
+import { Radius } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
+import { supabase } from "@/lib/supabase";
+import { toast } from "@/lib/toast";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
-import { useMemo, useState } from 'react';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { supabase } from '@/lib/supabase';
-import { toast } from '@/lib/toast';
-import { useTheme } from '@/context/theme-context';
-import { Radius } from '@/constants/theme';
+    ActivityIndicator,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
 
 export default function ForgotPasswordScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const validate = (): boolean => {
     const trimmed = email.trim();
     if (!trimmed) {
-      setEmailError('Email is required.');
+      setEmailError("Email is required.");
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setEmailError('Please enter a valid email address.');
+      setEmailError("Please enter a valid email address.");
       return false;
     }
-    setEmailError('');
+    setEmailError("");
     return true;
   };
 
   const handleSend = async () => {
     if (!validate()) return;
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+    );
     setLoading(false);
 
     if (error) {
-      toast.error(error.message, 'Failed to send');
+      toast.error(error.message, "Failed to send");
     } else {
       toast.success(
         `A reset link has been sent to ${email.trim().toLowerCase()}. Check your inbox.`,
-        'Email sent'
+        "Email sent",
       );
       router.back();
     }
@@ -58,7 +60,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -71,7 +73,11 @@ export default function ForgotPasswordScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
+            <Ionicons
+              name="chevron-back"
+              size={24}
+              color={colors.textPrimary}
+            />
           </TouchableOpacity>
           <View style={styles.logoRow}>
             <Ionicons name="bar-chart" size={20} color={colors.textPrimary} />
@@ -84,7 +90,8 @@ export default function ForgotPasswordScreen() {
 
         <Text style={styles.heading}>Forgot Password</Text>
         <Text style={styles.subtitle}>
-          Enter your registered email below to receive password reset instruction.
+          Enter your registered email below to receive password reset
+          instruction.
         </Text>
 
         {/* Email input */}
@@ -96,7 +103,7 @@ export default function ForgotPasswordScreen() {
             value={email}
             onChangeText={(v) => {
               setEmail(v);
-              if (emailError) setEmailError('');
+              if (emailError) setEmailError("");
             }}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -127,7 +134,7 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
+function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -141,39 +148,39 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
 
     headerRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       marginBottom: 36,
     },
     logoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 6,
     },
     logoText: {
       fontSize: 18,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.textPrimary,
     },
     logoHighlight: {
       backgroundColor: colors.primary,
       color: colors.onPrimary,
       borderRadius: 4,
-      overflow: 'hidden',
+      overflow: "hidden",
     },
 
     heading: {
       fontSize: 28,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.textPrimary,
-      textAlign: 'center',
+      textAlign: "center",
       marginBottom: 12,
     },
     subtitle: {
       fontSize: 14,
       color: colors.textSecondary,
-      textAlign: 'center',
+      textAlign: "center",
       lineHeight: 20,
       marginBottom: 32,
     },
@@ -185,11 +192,11 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       backgroundColor: colors.surface,
       borderRadius: Radius.full,
       paddingHorizontal: 20,
-      paddingVertical: Platform.OS === 'ios' ? 16 : 14,
+      paddingVertical: Platform.OS === "ios" ? 16 : 14,
       fontSize: 15,
       color: colors.textPrimary,
       borderWidth: 1,
-      borderColor: 'transparent',
+      borderColor: "transparent",
     },
     inputError: {
       borderColor: colors.negative,
@@ -205,14 +212,14 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       backgroundColor: colors.primary,
       borderRadius: Radius.full,
       paddingVertical: 16,
-      alignItems: 'center',
+      alignItems: "center",
     },
     btnDisabled: {
       opacity: 0.7,
     },
     primaryBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
   });

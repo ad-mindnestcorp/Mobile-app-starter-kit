@@ -16,7 +16,7 @@ beforeAll(() => {
 
 describe('i18n — English translations', () => {
   it('resolves home.title', () => {
-    expect(i18n.t('home.title')).toBe('Stockvest');
+    expect(i18n.t('home.title')).toBe('Home');
   });
 
   it('resolves auth.signIn', () => {
@@ -28,16 +28,19 @@ describe('i18n — English translations', () => {
   });
 
   it('falls back gracefully for missing key', () => {
-    // i18next returns the key path when a key is missing
     const result = i18n.t('non.existent.key' as never);
     expect(typeof result).toBe('string');
   });
 
-  it('all alert type keys exist', () => {
-    const types = ['rsi_overbought', 'rsi_oversold', '52w_high', '52w_low'] as const;
-    types.forEach((type) => {
-      const key = `alerts.types.${type}` as const;
-      expect(i18n.t(key as never)).toBeTruthy();
-    });
+  it('resolves explore.title', () => {
+    expect(i18n.t('explore.title')).toBe('Explore');
+  });
+
+  it('resolves notifications.title', () => {
+    expect(i18n.t('notifications.title')).toBe('Notifications');
+  });
+
+  it('resolves profile.title', () => {
+    expect(i18n.t('profile.title')).toBe('Profile');
   });
 });

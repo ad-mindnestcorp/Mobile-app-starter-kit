@@ -2,179 +2,129 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
   RefreshControl,
-  TextInput,
   SafeAreaView,
+  TouchableOpacity,
 } from 'react-native';
-import { useMemo, useState } from 'react';
-import { router } from 'expo-router';
+import { useMemo, useState, useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { useHomeData } from '@/hooks/use-home-data';
-import { type StockQuote, type HomeData } from '@/lib/api';
 import { useTheme } from '@/context/theme-context';
-import { Radius } from '@/constants/theme';
-import StockListItem from '@/components/stock-list-item';
-import { SkeletonHomeScreen } from '@/components/skeleton';
-
-type Tab = 'trending' | 'topGainers' | 'topLosers' | 'mostActive';
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'trending', label: 'Trending' },
-  { key: 'topGainers', label: 'Top Gainer' },
-  { key: 'topLosers', label: 'Top Loser' },
-  { key: 'mostActive', label: 'Most Active' },
-];
+import { useAuth } from '@/context/auth';
+import { Radius, Shadow } from '@/constants/theme';
 
 export default function HomeScreen() {
   const { colors } = useTheme();
+  const { user } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [activeTab, setActiveTab] = useState<Tab>('trending');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
-  const { data: homeData, isLoading, isError, error, refetch, isRefetching } = useHomeData();
+  const displayName =
+    user?.user_metadata?.full_name ??
+    user?.user_metadata?.name ??
+    user?.email?.split('@')[0] ??
+    'there';
 
-  const handleSearch = () => {
-    if (searchQuery.trim()) {
-      router.push(`/stock/${searchQuery.trim().toUpperCase()}`);
-      setSearchQuery('');
-    }
-  };
-
-  const currentList: StockQuote[] = homeData?.[activeTab] ?? [];
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    // TODO: Add your refresh logic here
+    // Example: await refetchData();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setRefreshing(false);
+  }, []);
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView
         style={styles.scroll}
+        contentContainerStyle={styles.content}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
         }
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.logo}>
-            <Ionicons name="bar-chart" size={22} color={colors.textPrimary} />
+            <Ionicons name="apps" size={22} color={colors.textPrimary} />
             <Text style={styles.logoText}>
-              Stockv<Text style={styles.logoAccent}>e</Text>st
+              My<Text style={styles.logoAccent}>App</Text>
             </Text>
           </View>
         </View>
 
-        {/* Search Bar */}
-        <View style={styles.searchWrap} accessibilityRole="search">
-          <Ionicons
-            name="search"
-            size={18}
-            color={colors.textMuted}
-            style={styles.searchIcon}
-            accessibilityElementsHidden
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search symbol (e.g. AAPL)"
-            placeholderTextColor={colors.textMuted}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onSubmitEditing={handleSearch}
-            autoCapitalize="characters"
-            returnKeyType="search"
-            accessibilityLabel="Stock symbol search"
-            accessibilityHint="Type a stock symbol and press search"
-          />
+        {/* Welcome Card */}
+        <View style={styles.welcomeCard}>
+          <Text style={styles.welcomeText}>Welcome back,</Text>
+          <Text style={styles.welcomeName}>{displayName}</Text>
+          <Text style={styles.welcomeSubtext}>
+            This is your home screen. Customize it to fit your app&apos;s needs.
+          </Text>
         </View>
 
-        {isError && (
-          <View style={styles.errorCard} accessibilityRole="alert">
-            <Text style={styles.errorText}>
-              {error instanceof Error ? error.message : 'Failed to load market data'}
-            </Text>
-            <TouchableOpacity onPress={() => refetch()} accessibilityRole="button" accessibilityLabel="Retry loading market data">
-              <Text style={styles.retryText}>Retry</Text>
-            </TouchableOpacity>
+        {/* TODO: Add your main content here
+            Example sections you might add:
+            - Dashboard widgets
+            - Recent activity
+            - Quick actions
+            - Featured content
+            - Statistics/metrics
+        */}
+
+        {/* Quick Actions */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <View style={styles.actionsGrid}>
+            {[
+              { icon: 'search', label: 'Search', color: colors.primary },
+              { icon: 'add-circle', label: 'Create', color: colors.positive },
+              { icon: 'share', label: 'Share', color: colors.warning },
+              { icon: 'settings', label: 'Settings', color: colors.textSecondary },
+            ].map((action, index) => (
+              <TouchableOpacity key={index} style={styles.actionCard} activeOpacity={0.7}>
+                <View style={[styles.actionIcon, { backgroundColor: action.color + '20' }]}>
+                  <Ionicons name={action.icon as any} size={24} color={action.color} />
+                </View>
+                <Text style={styles.actionLabel}>{action.label}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
-        )}
+        </View>
 
-        {isLoading ? (
-          <SkeletonHomeScreen />
-        ) : (
-          <>
-            {homeData && <MarketSummary data={homeData} colors={colors} styles={styles} />}
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.tabsScroll}
-              contentContainerStyle={styles.tabs}
-            >
-              {TABS.map((tab) => (
-                <TouchableOpacity
-                  key={tab.key}
-                  style={[styles.tab, activeTab === tab.key && styles.tabActive]}
-                  onPress={() => setActiveTab(tab.key)}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                  accessibilityState={{ selected: activeTab === tab.key }}
-                >
-                  <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>
-                    {tab.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            <View style={styles.listWrap}>
-              {currentList.map((item) => (
-                <StockListItem key={item.symbol} item={item} />
-              ))}
+        {/* Stats Card */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Overview</Text>
+          <View style={styles.statsCard}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Items</Text>
             </View>
-          </>
-        )}
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Active</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Pending</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Recent Activity Placeholder */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Recent Activity</Text>
+          <View style={styles.emptyState}>
+            <Ionicons name="time-outline" size={40} color={colors.textMuted} />
+            <Text style={styles.emptyTitle}>No recent activity</Text>
+            <Text style={styles.emptyText}>
+              Your recent activity will appear here.
+            </Text>
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function MarketSummary({
-  data,
-  colors,
-  styles,
-}: {
-  data: HomeData;
-  colors: ReturnType<typeof useTheme>['colors'];
-  styles: ReturnType<typeof createStyles>;
-}) {
-  const gainers = data.topGainers.filter((s) => s.changePercent > 0).length;
-  const losers = data.topLosers.filter((s) => s.changePercent < 0).length;
-  const avgChange =
-    data.trending.reduce((sum, s) => sum + (s.changePercent ?? 0), 0) / (data.trending.length || 1);
-  const isUp = avgChange >= 0;
-
-  return (
-    <View style={[styles.summaryCard, { borderColor: isUp ? colors.positive : colors.negative }]}>
-      <Text style={styles.summaryLabel}>Market Overview</Text>
-      <Text style={[styles.summaryChange, { color: isUp ? colors.positive : colors.negative }]}>
-        {isUp ? '▲' : '▼'} {Math.abs(avgChange).toFixed(2)}% avg
-      </Text>
-      <View style={styles.summaryRow}>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryItemValue}>{gainers}</Text>
-          <Text style={[styles.summaryItemLabel, { color: colors.positive }]}>Advancing</Text>
-        </View>
-        <View style={styles.summaryDivider} />
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryItemValue}>{losers}</Text>
-          <Text style={[styles.summaryItemLabel, { color: colors.negative }]}>Declining</Text>
-        </View>
-        <View style={styles.summaryDivider} />
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryItemValue}>{data.trending.length}</Text>
-          <Text style={styles.summaryItemLabel}>Tracked</Text>
-        </View>
-      </View>
-    </View>
   );
 }
 
@@ -182,6 +132,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
+    content: { paddingBottom: 20 },
 
     header: {
       flexDirection: 'row',
@@ -201,60 +152,114 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       color: colors.onPrimary,
     },
 
-    searchWrap: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.surface,
+    welcomeCard: {
       marginHorizontal: 20,
-      borderRadius: Radius.full,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      marginBottom: 16,
+      marginBottom: 20,
+      backgroundColor: colors.primary,
+      borderRadius: Radius.xl,
+      padding: 24,
     },
-    searchIcon: { marginRight: 8 },
-    searchInput: { flex: 1, fontSize: 14, color: colors.textPrimary },
+    welcomeText: {
+      fontSize: 14,
+      color: colors.onPrimary,
+      opacity: 0.8,
+    },
+    welcomeName: {
+      fontSize: 24,
+      fontWeight: '800',
+      color: colors.onPrimary,
+      marginTop: 4,
+    },
+    welcomeSubtext: {
+      fontSize: 13,
+      color: colors.onPrimary,
+      opacity: 0.7,
+      marginTop: 8,
+      lineHeight: 18,
+    },
 
-    errorCard: {
+    section: {
       marginHorizontal: 20,
+      marginBottom: 20,
+    },
+    sectionTitle: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.textPrimary,
       marginBottom: 12,
-      backgroundColor: '#FEF2F2',
-      borderRadius: Radius.md,
-      padding: 14,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
     },
-    errorText: { color: colors.negative, fontSize: 13, flex: 1 },
-    retryText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
 
-    summaryCard: {
-      marginHorizontal: 20,
-      marginBottom: 16,
+    actionsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 12,
+    },
+    actionCard: {
+      width: '47%',
+      backgroundColor: colors.cardBg,
+      borderRadius: Radius.lg,
+      padding: 16,
+      alignItems: 'center',
+      ...Shadow.card,
+    },
+    actionIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 8,
+    },
+    actionLabel: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+
+    statsCard: {
       backgroundColor: colors.dark,
       borderRadius: Radius.lg,
       padding: 20,
-      borderLeftWidth: 4,
+      flexDirection: 'row',
+      alignItems: 'center',
     },
-    summaryLabel: { color: '#9CA3AF', fontSize: 12, marginBottom: 4 },
-    summaryChange: { fontSize: 28, fontWeight: '800', marginBottom: 16 },
-    summaryRow: { flexDirection: 'row', alignItems: 'center' },
-    summaryItem: { flex: 1, alignItems: 'center' },
-    summaryItemValue: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
-    summaryItemLabel: { fontSize: 11, color: '#9CA3AF', marginTop: 2 },
-    summaryDivider: { width: 1, height: 32, backgroundColor: '#374151' },
+    statItem: {
+      flex: 1,
+      alignItems: 'center',
+    },
+    statValue: {
+      fontSize: 24,
+      fontWeight: '800',
+      color: '#FFFFFF',
+    },
+    statLabel: {
+      fontSize: 12,
+      color: '#9CA3AF',
+      marginTop: 4,
+    },
+    statDivider: {
+      width: 1,
+      height: 32,
+      backgroundColor: '#374151',
+    },
 
-    tabsScroll: { marginBottom: 4 },
-    tabs: { paddingHorizontal: 20, gap: 8 },
-    tab: {
-      paddingHorizontal: 18,
-      paddingVertical: 8,
-      borderRadius: Radius.full,
+    emptyState: {
       backgroundColor: colors.surface,
+      borderRadius: Radius.lg,
+      padding: 32,
+      alignItems: 'center',
     },
-    tabActive: { backgroundColor: colors.dark },
-    tabText: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
-    tabTextActive: { color: colors.primary },
-
-    listWrap: { paddingHorizontal: 20, paddingBottom: 20 },
+    emptyTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.textPrimary,
+      marginTop: 12,
+    },
+    emptyText: {
+      fontSize: 13,
+      color: colors.textMuted,
+      textAlign: 'center',
+      marginTop: 4,
+    },
   });
 }

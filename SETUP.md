@@ -1,4 +1,4 @@
-# Stockvest — Environment & OAuth Setup Guide
+# Mobile Starter Kit — Environment & OAuth Setup Guide
 
 This document covers every environment variable the project needs, where to get each value, and how to configure Google OAuth end-to-end.
 
@@ -18,7 +18,7 @@ This document covers every environment variable the project needs, where to get 
 
 ## 1. Frontend Environment Variables
 
-File: `stockTrackingApp/.env`
+File: `.env`
 
 ```env
 # Backend API base URL
@@ -30,6 +30,12 @@ EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 
 # Supabase anon/public key — Supabase Dashboard → Settings → API → Project API keys → anon public
 EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+
+# Analytics (optional) — Mixpanel project token
+EXPO_PUBLIC_MIXPANEL_TOKEN=your-mixpanel-token
+
+# Error monitoring (optional) — Sentry DSN
+EXPO_PUBLIC_SENTRY_DSN=your-sentry-dsn
 ```
 
 > **Note:** All `EXPO_PUBLIC_` variables are bundled into the client app. Never put secret keys (service role key, etc.) here.
@@ -38,7 +44,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 
 ## 2. Backend Environment Variables
 
-File: `stockTrackingApp/backend/.env`
+File: `backend/.env`
 
 ```env
 # Supabase project URL — same value as EXPO_PUBLIC_SUPABASE_URL above
@@ -48,14 +54,11 @@ SUPABASE_URL=https://your-project-ref.supabase.co
 # WARNING: This key bypasses Row Level Security. Never expose it to the client.
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 
-# Finnhub API key — https://finnhub.io → Dashboard → API key
-FINNHUB_API_KEY=your-finnhub-api-key-here
-
-# Twelve Data API key (fallback) — https://twelvedata.com → Dashboard → API key
-TWELVE_DATA_API_KEY=your-twelve-data-api-key-here
-
 # Express server port
 PORT=3000
+
+# Development only — fallback user ID when no x-user-id header is present
+DEV_USER_ID=00000000-0000-0000-0000-000000000001
 ```
 
 ---
@@ -83,10 +86,10 @@ PORT=3000
 ### 3c. Run the Database Schema
 
 1. In the Supabase dashboard, go to **SQL Editor**.
-2. Open the file `stockTrackingApp/supabase/schema.sql` from this repo.
+2. Open the file `supabase/schema.sql` from this repo.
 3. Paste the entire contents into the SQL Editor and click **Run**.
 
-This creates the `user_stocks`, `alerts_log`, and `push_tokens` tables with all required indexes.
+This creates the `push_tokens` table with all required indexes.
 
 ---
 
@@ -96,14 +99,14 @@ This creates the `user_stocks`, `alerts_log`, and `push_tokens` tables with all 
 
 1. Go to [console.cloud.google.com](https://console.cloud.google.com).
 2. Click the project dropdown at the top → **New Project**.
-3. Give it a name (e.g. "Stockvest") and click **Create**.
+3. Give it a name (e.g. "MyApp") and click **Create**.
 
 ### 4b. Configure the OAuth Consent Screen
 
 1. In the left sidebar go to **APIs & Services → OAuth consent screen**.
 2. Select **External** → **Create**.
 3. Fill in the required fields:
-   - **App name**: Stockvest
+   - **App name**: Your app name
    - **User support email**: your email
    - **Developer contact email**: your email
 4. Click **Save and Continue** through the remaining steps (you can skip Scopes for now).
@@ -114,7 +117,7 @@ This creates the `user_stocks`, `alerts_log`, and `push_tokens` tables with all 
 1. Go to **APIs & Services → Credentials**.
 2. Click **+ Create Credentials → OAuth client ID**.
 3. Set **Application type** to **Web application**.
-4. Set a **Name** (e.g. "Stockvest Web Client").
+4. Set a **Name** (e.g. "MyApp Web Client").
 5. Under **Authorized redirect URIs**, click **+ Add URI** and enter:
    ```
    https://your-project-ref.supabase.co/auth/v1/callback
@@ -151,7 +154,7 @@ Go to **Authentication → URL Configuration → Redirect URLs** and add:
 
 | Environment | Redirect URL |
 |---|---|
-| Production (app store build) | `stocktrackingapp://auth/callback` |
+| Production (app store build) | `myapp://auth/callback` |
 | Development (Expo Go on device) | `exp://192.168.x.x:8081/--/auth/callback` |
 | Development (Expo Go on simulator) | `exp://localhost:8081/--/auth/callback` |
 
@@ -163,7 +166,7 @@ Return to **APIs & Services → Credentials → your OAuth client** and make sur
 ```
 https://your-project-ref.supabase.co/auth/v1/callback
 ```
-The app-scheme URLs (`stocktrackingapp://`) go in Supabase only — Google only needs to redirect to Supabase, and Supabase then redirects to your app.
+The app-scheme URLs (`myapp://`) go in Supabase only — Google only needs to redirect to Supabase, and Supabase then redirects to your app.
 
 ---
 
@@ -174,12 +177,11 @@ The app-scheme URLs (`stocktrackingapp://`) go in Supabase only — Google only 
 - [ ] `EXPO_PUBLIC_SUPABASE_URL` matches your Supabase project URL
 - [ ] `EXPO_PUBLIC_SUPABASE_ANON_KEY` is the **anon** key (not service role)
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` is set in the **backend** `.env` only
-- [ ] `FINNHUB_API_KEY` is valid and has API access
 
 ### Supabase
 - [ ] Database schema has been run (`supabase/schema.sql`)
 - [ ] Google provider is enabled with correct Client ID and Secret
-- [ ] Redirect URL `stocktrackingapp://auth/callback` is whitelisted
+- [ ] Redirect URL `myapp://auth/callback` is whitelisted
 
 ### Google Cloud Console
 - [ ] OAuth consent screen is configured
@@ -201,6 +203,6 @@ The app-scheme URLs (`stocktrackingapp://`) go in Supabase only — Google only 
 |---|---|
 | Supabase dashboard | [supabase.com/dashboard](https://supabase.com/dashboard) |
 | Google Cloud Console | [console.cloud.google.com](https://console.cloud.google.com) |
-| Finnhub API keys | [finnhub.io/dashboard](https://finnhub.io/dashboard) |
-| Twelve Data API keys | [twelvedata.com/apikey](https://twelvedata.com/apikey) |
-| Expo app scheme | `stocktrackingapp` (defined in `app.json → expo.scheme`) |
+| Mixpanel dashboard | [mixpanel.com](https://mixpanel.com) |
+| Sentry dashboard | [sentry.io](https://sentry.io) |
+| Expo app scheme | `myapp` (defined in `app.json → expo.scheme`) |

@@ -1,5 +1,5 @@
 /**
- * API client for the Stockvest backend.
+ * API client for the backend.
  * Base URL is set via EXPO_PUBLIC_API_URL env variable.
  * Falls back to localhost:3000 for development.
  */
@@ -9,6 +9,10 @@ import { supabase } from './supabase';
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 const REQUEST_TIMEOUT_MS = 15_000;
 
+/**
+ * Generic request function with authentication and timeout handling.
+ * Automatically attaches the user ID from Supabase session.
+ */
 async function request<T>(
   path: string,
   options: RequestInit = {}
@@ -51,111 +55,52 @@ async function request<T>(
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
+// TODO: Define your API types here
 
-export interface StockQuote {
-  symbol: string;
-  currentPrice: number;
-  change: number;
-  changePercent: number;
-  high: number;
-  low: number;
-  open: number;
-  previousClose: number;
-  profile?: {
-    name: string;
-    logo: string;
-    exchange: string;
-    industry: string;
-    marketCap: number;
-  } | null;
+export interface ApiResponse<T> {
+  data: T;
+  message?: string;
 }
 
-export interface StockDetail extends StockQuote {
-  week52High: number | null;
-  week52Low: number | null;
-  rsi: number | null;
-  isOverbought: boolean;
-  isOversold: boolean;
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
 }
 
-export interface WatchlistStock {
-  id: string;
-  user_id: string;
-  symbol: string;
-  company_name: string | null;
-  added_at: string;
-  quote: StockQuote | null;
-}
+// ─── Example API Methods ─────────────────────────────────────────────────────
+// TODO: Replace these with your actual API endpoints
 
-export interface AlertLog {
-  id: string;
-  user_id: string;
-  symbol: string;
-  alert_type: '52w_high' | '52w_low' | 'rsi_overbought' | 'rsi_oversold';
-  message: string;
-  price: number | null;
-  rsi: number | null;
-  week52_high: number | null;
-  week52_low: number | null;
-  is_read: boolean;
-  triggered_at: string;
-}
-
-export interface CandleData {
-  timestamps: number[];
-  open: number[];
-  high: number[];
-  low: number[];
-  close: number[];
-  volume: number[];
-}
-
-export interface HomeData {
-  trending: StockQuote[];
-  topGainers: StockQuote[];
-  topLosers: StockQuote[];
-  mostActive: StockQuote[];
-}
-
-// ─── Market ──────────────────────────────────────────────────────────────────
-
-export const marketApi = {
-  getHome: () => request<HomeData>('/api/market/home'),
-  getQuote: (symbol: string) => request<StockQuote>(`/api/market/quote/${symbol}`),
-  getDetail: (symbol: string) => request<StockDetail>(`/api/market/detail/${symbol}`),
-  getCandles: (symbol: string, range: '1D' | '1W' | '1M' | '3M' | '6M' | '1Y') =>
-    request<CandleData>(`/api/market/candles/${symbol}?range=${range}`),
-};
-
-// ─── Watchlist ────────────────────────────────────────────────────────────────
-
-export const watchlistApi = {
-  getAll: () => request<WatchlistStock[]>('/api/stocks'),
-  add: (symbol: string, company_name?: string) =>
-    request<WatchlistStock>('/api/stocks', {
+export const exampleApi = {
+  getItems: () => request<ApiResponse<unknown[]>>('/api/items'),
+  getItem: (id: string) => request<ApiResponse<unknown>>(`/api/items/${id}`),
+  createItem: (data: unknown) =>
+    request<ApiResponse<unknown>>('/api/items', {
       method: 'POST',
-      body: JSON.stringify({ symbol, company_name }),
+      body: JSON.stringify(data),
     }),
-  remove: (symbol: string) =>
-    request<{ message: string }>(`/api/stocks/${symbol}`, { method: 'DELETE' }),
+  updateItem: (id: string, data: unknown) =>
+    request<ApiResponse<unknown>>(`/api/items/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteItem: (id: string) =>
+    request<{ message: string }>(`/api/items/${id}`, { method: 'DELETE' }),
 };
 
-// ─── Alerts ───────────────────────────────────────────────────────────────────
-
-export const alertsApi = {
-  getAll: (unreadOnly = false) =>
-    request<AlertLog[]>(`/api/alerts${unreadOnly ? '?unread=true' : ''}`),
-  markRead: (id: string) =>
-    request<{ message: string }>(`/api/alerts/${id}/read`, { method: 'PATCH' }),
-  markAllRead: () =>
-    request<{ message: string }>('/api/alerts/read-all', { method: 'PATCH' }),
-};
-
-// ─── Push token ───────────────────────────────────────────────────────────────
+// ─── Push Token API ──────────────────────────────────────────────────────────
 
 export const pushApi = {
   register: (token: string) =>
     request('/api/push-token', { method: 'POST', body: JSON.stringify({ token }) }),
   unregister: (token: string) =>
     request('/api/push-token', { method: 'DELETE', body: JSON.stringify({ token }) }),
+};
+
+// ─── Health Check ────────────────────────────────────────────────────────────
+
+export const healthApi = {
+  check: () => request<{ status: string; timestamp: string }>('/api/health'),
 };

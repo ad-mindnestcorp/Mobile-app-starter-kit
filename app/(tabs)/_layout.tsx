@@ -58,29 +58,20 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="watchlist"
+        name="explore"
         options={{
-          title: 'Watchlist',
+          title: 'Explore',
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="star" color={color} focused={focused} />
+            <TabIcon name="compass" color={color} focused={focused} />
           ),
         }}
       />
       <Tabs.Screen
-        name="alerts"
+        name="notifications"
         options={{
-          title: 'Alerts',
+          title: 'Notifications',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name="notifications" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="transactions"
-        options={{
-          title: 'History',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="receipt" color={color} focused={focused} />
           ),
         }}
       />

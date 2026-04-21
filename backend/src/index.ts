@@ -2,11 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 
-import stocksRouter from './routes/stocks';
-import alertsRouter from './routes/alerts';
-import marketRouter from './routes/market';
 import pushTokenRouter from './routes/push-token';
-import { startScheduler } from './services/scheduler.service';
 
 dotenv.config();
 
@@ -16,18 +12,24 @@ const PORT = process.env.PORT ?? 3000;
 app.use(cors());
 app.use(express.json());
 
-// Routes
-app.use('/api/stocks', stocksRouter);
-app.use('/api/alerts', alertsRouter);
-app.use('/api/market', marketRouter);
+// ─── Routes ──────────────────────────────────────────────────────────────────
+// TODO: Add your API routes here
+// Example:
+// import itemsRouter from './routes/items';
+// app.use('/api/items', itemsRouter);
+
 app.use('/api/push-token', pushTokenRouter);
 
 // Health check
-app.get('/health', (_req, res) => {
+app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// 404 handler for API routes
+app.use('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
 app.listen(PORT, () => {
-  console.log(`Stockvest backend running on http://localhost:${PORT}`);
-  startScheduler();
+  console.log(`Backend running on http://localhost:${PORT}`);
 });

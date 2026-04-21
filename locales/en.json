@@ -8,7 +8,10 @@
     "delete": "Delete",
     "confirm": "Confirm",
     "back": "Back",
-    "done": "Done"
+    "done": "Done",
+    "search": "Search",
+    "noResults": "No results found",
+    "empty": "Nothing here yet"
   },
   "auth": {
     "signIn": "Sign In",
@@ -24,58 +27,28 @@
     "resetSent": "Check your email for a reset link."
   },
   "home": {
-    "title": "Stockvest",
-    "marketOverview": "Market Overview",
-    "advancing": "Advancing",
-    "declining": "Declining",
-    "tracked": "Tracked",
-    "searchPlaceholder": "Search symbol (e.g. AAPL)",
-    "tabs": {
-      "trending": "Trending",
-      "topGainer": "Top Gainer",
-      "topLoser": "Top Loser",
-      "mostActive": "Most Active"
-    }
+    "title": "Home",
+    "welcome": "Welcome back",
+    "quickActions": "Quick Actions",
+    "overview": "Overview",
+    "recentActivity": "Recent Activity",
+    "noActivity": "No recent activity"
   },
-  "watchlist": {
-    "title": "Watchlist",
-    "empty": "Your watchlist is empty",
-    "emptySubtitle": "Search for a stock and tap Add to Watchlist",
-    "addStock": "Add Stock",
-    "symbolPlaceholder": "Enter symbol (e.g. AAPL)",
-    "add": "Add",
-    "removeConfirm": "Remove {{symbol}} from your watchlist?",
-    "swipeToDelete": "Swipe left to remove"
+  "explore": {
+    "title": "Explore",
+    "discover": "Discover new content",
+    "categories": "Categories",
+    "featured": "Featured",
+    "trending": "Trending"
   },
-  "alerts": {
-    "title": "Alerts",
-    "empty": "No alerts yet",
-    "emptySubtitle": "Alerts appear when your stocks hit key signals",
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications",
+    "emptySubtitle": "New notifications will appear here",
     "markRead": "Mark as read",
     "markAllRead": "Mark all read",
-    "types": {
-      "rsi_overbought": "RSI Overbought",
-      "rsi_oversold": "RSI Oversold",
-      "52w_high": "52-Week High",
-      "52w_low": "52-Week Low"
-    }
-  },
-  "stockDetail": {
-    "addToWatchlist": "Add to Watchlist",
-    "removeFromWatchlist": "Remove from Watchlist",
-    "price": "Price",
-    "change": "Change",
-    "high52w": "52W High",
-    "low52w": "52W Low",
-    "rsi": "RSI (14)",
-    "volume": "Volume",
-    "timeRanges": {
-      "1W": "1W",
-      "1M": "1M",
-      "3M": "3M",
-      "6M": "6M",
-      "1Y": "1Y"
-    }
+    "unread": "{{count}} unread",
+    "allCaughtUp": "All caught up!"
   },
   "profile": {
     "title": "Profile",
@@ -83,12 +56,13 @@
     "appearance": "Appearance",
     "darkMode": "Dark Mode",
     "notifications": "Notifications",
-    "signOut": "Sign Out",
-    "version": "Version"
-  },
-  "transactions": {
-    "title": "Alert History",
-    "empty": "No alert history",
-    "emptySubtitle": "Triggered alerts will appear here"
+    "pushNotifications": "Push Notifications",
+    "editProfile": "Edit Profile",
+    "privacy": "Privacy & Security",
+    "language": "Language",
+    "about": "About",
+    "version": "Version",
+    "build": "Build",
+    "signOut": "Sign Out"
   }
 }

@@ -1,25 +1,24 @@
+import { Radius } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
+import { loginSchema, type LoginFormValues } from "@/lib/schemas";
+import { supabase } from "@/lib/supabase";
+import { toast } from "@/lib/toast";
+import { Ionicons } from "@expo/vector-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
-import { useMemo } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { loginSchema, type LoginFormValues } from '@/lib/schemas';
-import { toast } from '@/lib/toast';
-import { useTheme } from '@/context/theme-context';
-import { Radius } from '@/constants/theme';
+    ActivityIndicator,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -33,7 +32,7 @@ export default function LoginScreen() {
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: "", password: "" },
   });
 
   const onLogin = async (data: LoginFormValues) => {
@@ -45,18 +44,18 @@ export default function LoginScreen() {
     setLoading(false);
 
     if (error) {
-      toast.error(error.message, 'Login failed');
+      toast.error(error.message, "Login failed");
     }
   };
 
   const handleForgotPassword = () => {
-    router.push('/(auth)/forgot-password');
+    router.push("/(auth)/forgot-password");
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -65,9 +64,9 @@ export default function LoginScreen() {
       >
         {/* Logo */}
         <View style={styles.logoRow}>
-          <Ionicons name="bar-chart" size={20} color={colors.textPrimary} />
+          <Ionicons name="apps" size={20} color={colors.textPrimary} />
           <Text style={styles.logoText}>
-            Stockve<Text style={styles.logoHighlight}>st</Text>
+            My<Text style={styles.logoHighlight}>App</Text>
           </Text>
         </View>
 
@@ -107,7 +106,11 @@ export default function LoginScreen() {
           render={({ field: { onChange, onBlur, value } }) => (
             <View style={styles.inputWrap}>
               <TextInput
-                style={[styles.input, styles.inputWithIcon, errors.password && styles.inputError]}
+                style={[
+                  styles.input,
+                  styles.inputWithIcon,
+                  errors.password && styles.inputError,
+                ]}
                 placeholder="Password"
                 placeholderTextColor={colors.textMuted}
                 value={value}
@@ -125,10 +128,12 @@ export default function LoginScreen() {
                 onPress={() => setShowPassword((v) => !v)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
-                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                accessibilityLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
               >
                 <Ionicons
-                  name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                  name={showPassword ? "eye-outline" : "eye-off-outline"}
                   size={20}
                   color={colors.textMuted}
                   accessibilityElementsHidden
@@ -158,11 +163,14 @@ export default function LoginScreen() {
           disabled={loading}
           activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityLabel={loading ? 'Signing in…' : 'Sign in'}
+          accessibilityLabel={loading ? "Signing in…" : "Sign in"}
           accessibilityState={{ disabled: loading, busy: loading }}
         >
           {loading ? (
-            <ActivityIndicator color={colors.onPrimary} accessibilityElementsHidden />
+            <ActivityIndicator
+              color={colors.onPrimary}
+              accessibilityElementsHidden
+            />
           ) : (
             <Text style={styles.primaryBtnText}>Login</Text>
           )}
@@ -172,7 +180,7 @@ export default function LoginScreen() {
 
         <TouchableOpacity
           style={styles.outlineBtn}
-          onPress={() => router.push('/(auth)/signup')}
+          onPress={() => router.push("/(auth)/signup")}
           activeOpacity={0.85}
           accessibilityRole="link"
           accessibilityLabel="Go to registration"
@@ -184,7 +192,7 @@ export default function LoginScreen() {
   );
 }
 
-function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
+function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -198,29 +206,29 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
 
     logoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       gap: 6,
       marginBottom: 48,
     },
     logoText: {
       fontSize: 18,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.textPrimary,
     },
     logoHighlight: {
       backgroundColor: colors.primary,
       color: colors.onPrimary,
       borderRadius: 4,
-      overflow: 'hidden',
+      overflow: "hidden",
     },
 
     heading: {
       fontSize: 28,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.textPrimary,
-      textAlign: 'center',
+      textAlign: "center",
       marginBottom: 32,
     },
 
@@ -231,11 +239,11 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       backgroundColor: colors.surface,
       borderRadius: Radius.full,
       paddingHorizontal: 20,
-      paddingVertical: Platform.OS === 'ios' ? 16 : 14,
+      paddingVertical: Platform.OS === "ios" ? 16 : 14,
       fontSize: 15,
       color: colors.textPrimary,
       borderWidth: 1,
-      borderColor: 'transparent',
+      borderColor: "transparent",
     },
     inputError: {
       borderColor: colors.negative,
@@ -244,11 +252,11 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       paddingRight: 52,
     },
     eyeBtn: {
-      position: 'absolute',
+      position: "absolute",
       right: 18,
       top: 0,
       bottom: 0,
-      justifyContent: 'center',
+      justifyContent: "center",
     },
     fieldError: {
       fontSize: 12,
@@ -258,21 +266,21 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
 
     forgotBtn: {
-      alignSelf: 'flex-end',
+      alignSelf: "flex-end",
       marginBottom: 24,
       marginTop: -4,
     },
     forgotText: {
       fontSize: 14,
       color: colors.negative,
-      fontWeight: '600',
+      fontWeight: "600",
     },
 
     primaryBtn: {
       backgroundColor: colors.primary,
       borderRadius: Radius.full,
       paddingVertical: 16,
-      alignItems: 'center',
+      alignItems: "center",
       marginBottom: 20,
     },
     btnDisabled: {
@@ -280,12 +288,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     primaryBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
 
     dividerText: {
-      textAlign: 'center',
+      textAlign: "center",
       color: colors.textMuted,
       fontSize: 14,
       marginBottom: 12,
@@ -296,11 +304,11 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       borderColor: colors.primary,
       borderRadius: Radius.full,
       paddingVertical: 15,
-      alignItems: 'center',
+      alignItems: "center",
     },
     outlineBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.textPrimary,
     },
   });

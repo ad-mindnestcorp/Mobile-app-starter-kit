@@ -1,26 +1,26 @@
+import { Radius } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
+import { signupSchema, type SignupFormValues } from "@/lib/schemas";
+import { supabase } from "@/lib/supabase";
+import { toast } from "@/lib/toast";
+import { Ionicons } from "@expo/vector-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as Linking from "expo-linking";
+import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
-import { useMemo, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
-import { supabase } from '@/lib/supabase';
-import { signupSchema, type SignupFormValues } from '@/lib/schemas';
-import { toast } from '@/lib/toast';
-import { useTheme } from '@/context/theme-context';
-import { Radius } from '@/constants/theme';
+    ActivityIndicator,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -38,12 +38,12 @@ export default function SignupScreen() {
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { email: '', password: '', confirmPassword: '' },
+    defaultValues: { email: "", password: "", confirmPassword: "" },
   });
 
   const onSignup = async (data: SignupFormValues) => {
     setLoading(true);
-    const redirectUrl = Linking.createURL('auth/callback');
+    const redirectUrl = Linking.createURL("auth/callback");
 
     const { data: authData, error } = await supabase.auth.signUp({
       email: data.email.trim().toLowerCase(),
@@ -53,59 +53,70 @@ export default function SignupScreen() {
     setLoading(false);
 
     if (error) {
-      toast.error(error.message, 'Sign up failed');
+      toast.error(error.message, "Sign up failed");
     } else if (authData.session) {
       // Email confirmation is disabled in Supabase — user is immediately signed in.
       // onAuthStateChange in AuthProvider will update session and layout guards
       // will redirect to /(tabs) automatically.
-      toast.success('Welcome! Your account has been created.', 'Account created');
+      toast.success(
+        "Welcome! Your account has been created.",
+        "Account created",
+      );
     } else {
       // Email confirmation is enabled — user must verify before logging in.
-      router.replace('/(auth)/login');
-      toast.success('A confirmation link has been sent — please verify before logging in.', 'Check your inbox');
+      router.replace("/(auth)/login");
+      toast.success(
+        "A confirmation link has been sent — please verify before logging in.",
+        "Check your inbox",
+      );
     }
   };
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     try {
-      const redirectUrl = Linking.createURL('auth/callback');
+      const redirectUrl = Linking.createURL("auth/callback");
 
       const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
+        provider: "google",
         options: { redirectTo: redirectUrl, skipBrowserRedirect: true },
       });
 
       if (error) throw error;
-      if (!data.url) throw new Error('No OAuth URL returned from Supabase.');
+      if (!data.url) throw new Error("No OAuth URL returned from Supabase.");
 
-      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectUrl);
+      const result = await WebBrowser.openAuthSessionAsync(
+        data.url,
+        redirectUrl,
+      );
 
-      if (result.type === 'success') {
+      if (result.type === "success") {
         const url = result.url;
         const codeMatch = url.match(/[?&]code=([^&]+)/);
         if (codeMatch?.[1]) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(
-            decodeURIComponent(codeMatch[1])
-          );
+          const { error: exchangeError } =
+            await supabase.auth.exchangeCodeForSession(
+              decodeURIComponent(codeMatch[1]),
+            );
           if (exchangeError) throw exchangeError;
         } else {
-          const fragment = url.split('#')[1] ?? '';
+          const fragment = url.split("#")[1] ?? "";
           const params = new URLSearchParams(fragment);
-          const access_token = params.get('access_token');
-          const refresh_token = params.get('refresh_token');
+          const access_token = params.get("access_token");
+          const refresh_token = params.get("refresh_token");
           if (access_token) {
             const { error: sessionError } = await supabase.auth.setSession({
               access_token,
-              refresh_token: refresh_token ?? '',
+              refresh_token: refresh_token ?? "",
             });
             if (sessionError) throw sessionError;
           }
         }
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Google sign-in failed.';
-      toast.error(message, 'Google sign-in error');
+      const message =
+        err instanceof Error ? err.message : "Google sign-in failed.";
+      toast.error(message, "Google sign-in error");
     } finally {
       setGoogleLoading(false);
     }
@@ -114,7 +125,7 @@ export default function SignupScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -123,13 +134,20 @@ export default function SignupScreen() {
       >
         {/* Header */}
         <View style={styles.headerRow}>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
+          <TouchableOpacity
+            onPress={() => router.back()}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons
+              name="chevron-back"
+              size={24}
+              color={colors.textPrimary}
+            />
           </TouchableOpacity>
           <View style={styles.logoRow}>
-            <Ionicons name="bar-chart" size={20} color={colors.textPrimary} />
+            <Ionicons name="apps" size={20} color={colors.textPrimary} />
             <Text style={styles.logoText}>
-              Stockve<Text style={styles.logoHighlight}>st</Text>
+              My<Text style={styles.logoHighlight}>App</Text>
             </Text>
           </View>
           <View style={{ width: 24 }} />
@@ -155,7 +173,9 @@ export default function SignupScreen() {
                 autoCorrect={false}
                 returnKeyType="next"
               />
-              {errors.email && <Text style={styles.fieldError}>{errors.email.message}</Text>}
+              {errors.email && (
+                <Text style={styles.fieldError}>{errors.email.message}</Text>
+              )}
             </View>
           )}
         />
@@ -167,7 +187,11 @@ export default function SignupScreen() {
           render={({ field: { onChange, onBlur, value } }) => (
             <View style={styles.inputWrap}>
               <TextInput
-                style={[styles.input, styles.inputWithIcon, errors.password && styles.inputError]}
+                style={[
+                  styles.input,
+                  styles.inputWithIcon,
+                  errors.password && styles.inputError,
+                ]}
                 placeholder="Password"
                 placeholderTextColor={colors.textMuted}
                 value={value}
@@ -183,7 +207,7 @@ export default function SignupScreen() {
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 <Ionicons
-                  name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                  name={showPassword ? "eye-outline" : "eye-off-outline"}
                   size={20}
                   color={colors.textMuted}
                 />
@@ -204,7 +228,11 @@ export default function SignupScreen() {
           render={({ field: { onChange, onBlur, value } }) => (
             <View style={styles.inputWrap}>
               <TextInput
-                style={[styles.input, styles.inputWithIcon, errors.confirmPassword && styles.inputError]}
+                style={[
+                  styles.input,
+                  styles.inputWithIcon,
+                  errors.confirmPassword && styles.inputError,
+                ]}
                 placeholder="Confirm Password"
                 placeholderTextColor={colors.textMuted}
                 value={value}
@@ -221,13 +249,15 @@ export default function SignupScreen() {
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 <Ionicons
-                  name={showConfirm ? 'eye-outline' : 'eye-off-outline'}
+                  name={showConfirm ? "eye-outline" : "eye-off-outline"}
                   size={20}
                   color={colors.textMuted}
                 />
               </TouchableOpacity>
               {errors.confirmPassword && (
-                <Text style={styles.fieldError}>{errors.confirmPassword.message}</Text>
+                <Text style={styles.fieldError}>
+                  {errors.confirmPassword.message}
+                </Text>
               )}
             </View>
           )}
@@ -270,7 +300,7 @@ export default function SignupScreen() {
 
         <TouchableOpacity
           style={styles.outlineBtn}
-          onPress={() => router.replace('/(auth)/login')}
+          onPress={() => router.replace("/(auth)/login")}
           activeOpacity={0.85}
         >
           <Text style={styles.outlineBtnText}>Login</Text>
@@ -283,7 +313,7 @@ export default function SignupScreen() {
 function GoogleIcon() {
   return (
     <View style={googleIconStyles.container}>
-      <Text style={[googleIconStyles.letter, { color: '#4285F4' }]}>G</Text>
+      <Text style={[googleIconStyles.letter, { color: "#4285F4" }]}>G</Text>
     </View>
   );
 }
@@ -293,18 +323,18 @@ const googleIconStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: 8,
   },
   letter: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
   },
 });
 
-function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
+function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -318,33 +348,33 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
 
     headerRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       marginBottom: 36,
     },
     logoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 6,
     },
     logoText: {
       fontSize: 18,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.textPrimary,
     },
     logoHighlight: {
       backgroundColor: colors.primary,
       color: colors.onPrimary,
       borderRadius: 4,
-      overflow: 'hidden',
+      overflow: "hidden",
     },
 
     heading: {
       fontSize: 28,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.textPrimary,
-      textAlign: 'center',
+      textAlign: "center",
       marginBottom: 32,
     },
 
@@ -355,11 +385,11 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       backgroundColor: colors.surface,
       borderRadius: Radius.full,
       paddingHorizontal: 20,
-      paddingVertical: Platform.OS === 'ios' ? 16 : 14,
+      paddingVertical: Platform.OS === "ios" ? 16 : 14,
       fontSize: 15,
       color: colors.textPrimary,
       borderWidth: 1,
-      borderColor: 'transparent',
+      borderColor: "transparent",
     },
     inputError: {
       borderColor: colors.negative,
@@ -368,10 +398,10 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       paddingRight: 52,
     },
     eyeBtn: {
-      position: 'absolute',
+      position: "absolute",
       right: 18,
-      top: Platform.OS === 'ios' ? 16 : 14,
-      justifyContent: 'center',
+      top: Platform.OS === "ios" ? 16 : 14,
+      justifyContent: "center",
     },
     fieldError: {
       fontSize: 12,
@@ -390,7 +420,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       backgroundColor: colors.primary,
       borderRadius: Radius.full,
       paddingVertical: 16,
-      alignItems: 'center',
+      alignItems: "center",
       marginBottom: 14,
     },
     btnDisabled: {
@@ -398,14 +428,14 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     primaryBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
 
     googleBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       borderWidth: 1.5,
       borderColor: colors.primary,
       borderRadius: Radius.full,
@@ -414,12 +444,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     googleBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.textPrimary,
     },
 
     dividerText: {
-      textAlign: 'center',
+      textAlign: "center",
       color: colors.textMuted,
       fontSize: 14,
       marginBottom: 12,
@@ -430,11 +460,11 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       borderColor: colors.primary,
       borderRadius: Radius.full,
       paddingVertical: 15,
-      alignItems: 'center',
+      alignItems: "center",
     },
     outlineBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.textPrimary,
     },
   });

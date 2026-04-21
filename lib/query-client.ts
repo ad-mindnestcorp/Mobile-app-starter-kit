@@ -1,7 +1,7 @@
-import { QueryClient } from '@tanstack/react-query';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { persistQueryClient } from '@tanstack/react-query-persist-client';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { QueryClient } from "@tanstack/react-query";
+import { persistQueryClient } from "@tanstack/react-query-persist-client";
 
 /**
  * Shared QueryClient instance.
@@ -14,7 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 2 * 60_000,   // 2 min — fresh enough for stock data
+      staleTime: 2 * 60_000, // 2 min — fresh enough for most data
       gcTime: 24 * 60 * 60_000, // 24 h  — keep in memory across tab switches
       retry: 1,
       refetchOnWindowFocus: false,
@@ -23,10 +23,10 @@ export const queryClient = new QueryClient({
 });
 
 // Persist the cache to AsyncStorage so data survives app restarts.
-// Max cache age: 30 min — stale market data older than that is not useful.
+// Max cache age: 30 min — stale data older than that is refreshed.
 const persister = createAsyncStoragePersister({
   storage: AsyncStorage,
-  key: 'STOCKVEST_QUERY_CACHE',
+  key: "APP_QUERY_CACHE",
   throttleTime: 1000,
 });
 

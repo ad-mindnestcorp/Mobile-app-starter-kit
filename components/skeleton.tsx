@@ -1,12 +1,12 @@
 /**
  * Reusable skeleton / shimmer loading components.
- * Built on react-native-reanimated (already installed) — no new dependency needed.
+ * Built on react-native-reanimated — no new dependency needed.
  *
  * Usage:
  *   <SkeletonBox width={200} height={20} />
  *   <SkeletonCircle size={44} />
- *   <SkeletonStockRow />
- *   <SkeletonAlertCard />
+ *   <SkeletonListRow />
+ *   <SkeletonCard />
  */
 
 import { useEffect } from 'react';
@@ -74,8 +74,8 @@ export function SkeletonCircle({ size = 44, style }: CircleProps) {
   return <SkeletonBox width={size} height={size} borderRadius={size / 2} style={style} />;
 }
 
-/** One row in a stock list (icon + two text lines + price block) */
-export function SkeletonStockRow() {
+/** One row in a list (icon + two text lines + right block) */
+export function SkeletonListRow() {
   return (
     <View style={skeletonStyles.row}>
       <SkeletonCircle size={44} />
@@ -91,8 +91,8 @@ export function SkeletonStockRow() {
   );
 }
 
-/** A card-shaped alert skeleton */
-export function SkeletonAlertCard() {
+/** A card-shaped skeleton */
+export function SkeletonCard() {
   const { colors } = useTheme();
   return (
     <View style={[skeletonStyles.card, { backgroundColor: colors.cardBg }]}>
@@ -107,11 +107,11 @@ export function SkeletonAlertCard() {
   );
 }
 
-/** A full home screen skeleton  */
+/** A full home/dashboard screen skeleton */
 export function SkeletonHomeScreen() {
   return (
     <View style={skeletonStyles.page}>
-      {/* Market summary card */}
+      {/* Summary card */}
       <SkeletonBox height={120} borderRadius={Radius.lg} style={{ marginBottom: 16 }} />
       {/* Tab pills */}
       <View style={skeletonStyles.tabRow}>
@@ -119,9 +119,9 @@ export function SkeletonHomeScreen() {
           <SkeletonBox key={i} width={w} height={32} borderRadius={Radius.full} />
         ))}
       </View>
-      {/* Stock rows */}
+      {/* List rows */}
       {[1, 2, 3, 4, 5].map((i) => (
-        <SkeletonStockRow key={i} />
+        <SkeletonListRow key={i} />
       ))}
     </View>
   );
@@ -131,17 +131,17 @@ export function SkeletonListScreen({ count = 5 }: { count?: number }) {
   return (
     <View style={skeletonStyles.page}>
       {Array.from({ length: count }, (_, i) => (
-        <SkeletonStockRow key={i} />
+        <SkeletonListRow key={i} />
       ))}
     </View>
   );
 }
 
-export function SkeletonAlertListScreen({ count = 4 }: { count?: number }) {
+export function SkeletonCardListScreen({ count = 4 }: { count?: number }) {
   return (
     <View style={skeletonStyles.page}>
       {Array.from({ length: count }, (_, i) => (
-        <SkeletonAlertCard key={i} />
+        <SkeletonCard key={i} />
       ))}
     </View>
   );

@@ -1,5 +1,6 @@
 {
-  "name": "stocktrackingapp",
+  "name": "mobile-starter-kit",
+  "description": "A production-ready Expo/React Native starter kit with authentication, theming, analytics, and more.",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {

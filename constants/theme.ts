@@ -1,9 +1,11 @@
 /**
- * Stockvest design system — matches Figma designs.
+ * App design system.
  * Primary accent: lime yellow-green (#CCFF00)
  *
  * Both LightColors and DarkColors are exported so the ThemeContext
  * can swap the entire palette based on the device color scheme.
+ *
+ * TODO: Customize the color palette to match your app's brand.
  */
 
 import { Platform } from 'react-native';
@@ -27,12 +29,6 @@ export const LightColors = {
   tabBar: '#1A1A2E',
   tabBarActive: '#CCFF00',
   tabBarInactive: '#6B7280',
-
-  // Alert type colours
-  alert52wHigh: '#8B5CF6',
-  alert52wLow: '#F59E0B',
-  alertRsiOB: '#EF4444',
-  alertRsiOS: '#22C55E',
 
   // Legacy compat (used by useThemeColor hook)
   lightPalette: {
@@ -70,11 +66,6 @@ export const DarkColors: AppColors = {
   tabBar: '#0A0A14',
   tabBarActive: '#CCFF00',
   tabBarInactive: '#6B7280',
-
-  alert52wHigh: '#8B5CF6',
-  alert52wLow: '#F59E0B',
-  alertRsiOB: '#EF4444',
-  alertRsiOS: '#22C55E',
 
   lightPalette: LightColors.lightPalette,
   darkPalette: LightColors.darkPalette,

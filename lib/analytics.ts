@@ -3,7 +3,7 @@
  *
  * Usage:
  *   import { track } from '@/lib/analytics';
- *   track('stock_viewed', { symbol: 'AAPL' });
+ *   track('item_viewed', { id: '123' });
  *
  * To activate: set EXPO_PUBLIC_MIXPANEL_TOKEN in your .env file.
  * Get your token from mixpanel.com → your project → Settings → Project Token.
@@ -20,15 +20,15 @@ export type AnalyticsEvent =
   | 'sign_in'
   | 'sign_in_google'
   | 'sign_out'
-  // Watchlist
-  | 'stock_added'
-  | 'stock_removed'
+  // Items
+  | 'item_created'
+  | 'item_deleted'
+  | 'item_viewed'
   // Navigation
-  | 'stock_viewed'
   | 'tab_changed'
-  // Alerts
-  | 'alert_read'
-  | 'alerts_cleared'
+  // Notifications
+  | 'notification_read'
+  | 'notifications_cleared'
   // Search
   | 'search_submitted';
 

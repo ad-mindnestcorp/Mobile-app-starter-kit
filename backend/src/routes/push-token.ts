@@ -1,7 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { Expo } from 'expo-server-sdk';
 import { supabase } from '../lib/supabase';
-import { triggerNow } from '../services/scheduler.service';
 
 const router = Router();
 
@@ -9,7 +8,10 @@ function getUserId(req: Request): string {
   return (req.headers['x-user-id'] as string) || process.env.DEV_USER_ID || 'dev-user';
 }
 
-/** POST /api/push-token — register an Expo push token */
+/**
+ * POST /api/push-token
+ * Register an Expo push token for a user.
+ */
 router.post('/', async (req: Request, res: Response) => {
   const userId = getUserId(req);
   const { token } = req.body as { token?: string };
@@ -26,7 +28,10 @@ router.post('/', async (req: Request, res: Response) => {
   return res.json({ message: 'Push token registered' });
 });
 
-/** DELETE /api/push-token — unregister token */
+/**
+ * DELETE /api/push-token
+ * Unregister a push token.
+ */
 router.delete('/', async (req: Request, res: Response) => {
   const userId = getUserId(req);
   const { token } = req.body as { token?: string };
@@ -41,12 +46,6 @@ router.delete('/', async (req: Request, res: Response) => {
 
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ message: 'Token removed' });
-});
-
-/** POST /api/push-token/trigger-check — manually trigger alert checks (dev/testing) */
-router.post('/trigger-check', async (_req: Request, res: Response) => {
-  triggerNow().catch(console.error);
-  return res.json({ message: 'Alert check triggered' });
 });
 
 export default router;

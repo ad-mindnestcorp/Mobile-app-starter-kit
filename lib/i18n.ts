@@ -4,7 +4,7 @@
  * Usage:
  *   import { useTranslation } from 'react-i18next';
  *   const { t } = useTranslation();
- *   t('home.title')  // → "Stockvest"
+ *   t('home.title')  // → "Home"
  *
  * To add a new language:
  *   1. Create locales/<lang>.json (copy en.json as a template)
